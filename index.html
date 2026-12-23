@@ -16,6 +16,7 @@
     <link rel="canonical" href="https://psbgaming.com/">
     <meta name="keywords" content="psbgaming, Psb gaming, gmvmoba, gmv moba, delta x vng ios, delta x ios, delta x iphone, tải delta x ios, link cài trực tiếp không cần esign, ksign pc, cách cài delta x, delta executor vng">
     <meta name='admaven-placement' content=BqdCHrTYH>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <meta name="monetag" content="0f7faa31cceff56297010e91ff94f74c">
     <link rel="preload" as="style" href="https://bbmkts.com/css/fullcss.css" />
     <link rel="stylesheet" href="https://bbmkts.com/css/fullcss.css" />
@@ -270,6 +271,119 @@
             .profile { animation: rise .5s ease both; }
             @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
         }
+
+    :root {
+        --ink: #e6f4fb;
+        --panel: #ffffff;
+        --panel-hi: #f4fbff;
+        --line: #cfe6f3;
+        --text: #27475c;
+        --muted: #557387;
+        --green: #9fdcc9;
+        --sky: #2f7fa8;
+        --sky-lt: #2b7199;
+    }
+    html { color-scheme: light; }
+
+    body,
+    body.bg-gray-50 {
+        background: linear-gradient(180deg, #d6eefb 0%, #e8f7f6 55%, #f3fbf8 100%) !important;
+        background-attachment: fixed !important;
+    }
+
+    .avatar {
+        border-color: #ffffff;
+        box-shadow: 0 0 0 3px #a9d8ef, 0 8px 24px rgba(80, 140, 175, .20);
+    }
+    .social { box-shadow: 0 3px 10px rgba(80, 140, 175, .12); }
+
+    #content h2 { background: #c9e8f8 !important; border-color: #b5ddf2 !important; }
+    #content h2 span { -webkit-text-fill-color: #27475c !important; }
+
+    #content .app-card,
+    #content .app-card:hover {
+        border: 1px solid #d3e9f5;
+        background: #ffffff;
+        box-shadow: 0 4px 14px rgba(80, 140, 175, .12);
+    }
+    #content .app-card:hover { box-shadow: 0 8px 20px rgba(80, 140, 175, .22); }
+    #content .app-rating,
+    #content .app-rating * { color: #a86a14 !important; }
+
+    #content .get-btn,
+    #content a.btn {
+        color: #173f4f !important;
+        background: linear-gradient(135deg, #b4e7d8, #a9d8f5) !important;
+        box-shadow: none;
+    }
+    #content .get-btn:nth-child(2) {
+        color: var(--text) !important;
+        background: #ffffff !important;
+        border: 2px solid #a9d8f5;
+    }
+    .social:focus-visible,
+    .get-btn:focus-visible { outline-color: #2f7fa8; }
+
+    #fall { opacity: .6; }
+
+    .profile h1 { color: #0b3556 !important; text-shadow: 0 2px 0 #ffffff; }
+    .profile .bio { color: #1f3f55; font-weight: 500; font-size: 16px; }
+    .social { font-weight: 700; color: #0b3556 !important; border-color: #9ccfec; }
+
+    #content h2 { background: #1668a8 !important; border-color: #1668a8 !important; }
+    #content h2 span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+
+    #content .app-name,
+    #content .app-name * { color: #0b2a42 !important; font-size: 17px !important; font-weight: 800 !important; }
+    #content .app-name [style*="#0000ff"] { color: #0a6fc2 !important; font-size: 13px !important; }
+    #content .app-rating,
+    #content .app-rating * { color: #d97706 !important; font-size: 13px !important; font-weight: 700; }
+
+    #content .get-btn,
+    #content a.btn {
+        color: #ffffff !important;
+        background: #1668a8 !important;
+        font-size: 14px;
+        box-shadow: 0 4px 10px rgba(22, 104, 168, .30);
+    }
+    #content .get-btn:nth-child(2) {
+        color: #0f5288 !important;
+        background: #ffffff !important;
+        border: 2px solid #1668a8;
+        box-shadow: none;
+    }
+
+    @media (max-width: 420px) {
+        #content .app-name,
+        #content .app-name * { font-size: 15px !important; }
+        #content .get-btn { font-size: 13px; }
+    }
+
+    body,
+    body.bg-gray-50,
+    .profile h1,
+    .social,
+    #content h2,
+    #content h2 *,
+    #content .app-name,
+    #content .app-name *,
+    #content .app-rating,
+    #content .app-rating *,
+    #content .get-btn {
+        font-family: 'Nunito', system-ui, sans-serif !important;
+    }
+
+    #content .app-card,
+    #content .app-card:hover {
+        border: 2px solid #4a9fd4 !important;
+        background: #ffffff !important;
+    }
+    #content .app-card:hover { border-color: #1668a8 !important; }
+    #content .app-icon { border: 2px solid #cfe6f3 !important; }
+    .profile .bio {
+        color: #000000 !important; 
+        font-weight: 700;
+    }
     </style>
 </head>
 
@@ -301,7 +415,7 @@
                 </a>
             </nav>
 
-            <p class="bio">Đừng quên tham gia nhóm Discord để cập nhật các thông tin update app, game mới nhất nhé.<br> Chúc bạn chơi game vui vẻ.</p>
+            <p class="bio">Đừng quên tham gia nhóm Discord giao lưu, trò chuyện cùng các thành viên khác và cập nhật các thông tin về "App/Game" mới nhất nhé! @Chúc bạn chơi game vui vẻ.</p>
         </div>
 
         <div id="note-content">
@@ -674,6 +788,36 @@ function copyLink(link) {
     resize(); frame();
 })();
 </script>
+<script>
+document.fonts.ready.then(function () {
+    var bio = document.querySelector('.profile .bio');
+    var text = document.createElement('span');
+    text.textContent = bio.textContent.trim();
+    text.style.position = 'relative';
+    bio.textContent = '';
+    bio.appendChild(text);
+    bio.style.overflow = 'hidden';
+    bio.style.whiteSpace = 'nowrap';
+    bio.style.textAlign = 'left';
 
+    document.querySelector('.profile').style.animation = 'none';
+
+    var speed = 60;      
+    var x = null, last = null, paused = false;
+    bio.onmouseenter = function () { paused = true; };
+    bio.onmouseleave = function () { paused = false; };
+
+    function run(now) {
+        if (x === null) x = bio.clientWidth / 4;      
+        if (last !== null && !paused) x -= speed * Math.min(now - last, 50) / 1000;
+        last = now;
+        if (x < -text.offsetWidth) x = bio.clientWidth / 4; 
+        var dpr = window.devicePixelRatio || 1;
+        text.style.left = Math.round(x * dpr) / dpr + 'px'; 
+        requestAnimationFrame(run);
+    }
+    requestAnimationFrame(run);
+});
+</script>
 </body>
 </html>
