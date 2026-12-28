@@ -89,14 +89,47 @@ body {
     <div class="loading">Đang tải nội dung...</div>
 </div>
 
+
 <script>
 const API_URL = "https://bbmkts.com/getcontent/note/48";
+
+async function copyText(text) {
+    // Cách 1: Clipboard API
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch (e) {}
+
+    // Cách 2: Fallback
+    try {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "0";
+
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        const success = document.execCommand("copy");
+        textarea.remove();
+
+        return success;
+    } catch (e) {
+        return false;
+    }
+}
 
 async function loadContent() {
     const container = document.getElementById("content");
 
     try {
-        const response = await fetch(API_URL);
+        const response = await fetch(API_URL, {
+            cache: "no-store"
+        });
 
         if (!response.ok) {
             throw new Error("HTTP " + response.status);
@@ -104,38 +137,35 @@ async function loadContent() {
 
         const html = await response.text();
 
-        // Phân tích nội dung HTML trả về
         const parser = new DOMParser();
         const doc = parser.parseFromString(html, "text/html");
 
-        // Tìm tất cả các đoạn [code]...[/code]
         const walker = document.createTreeWalker(
             doc.body,
             NodeFilter.SHOW_TEXT
         );
 
         const nodes = [];
+
         while (walker.nextNode()) {
             nodes.push(walker.currentNode);
         }
 
-        const codeRegex = /\[code\]([\s\S]*?)\[\/code\]/gi;
+        const regex = /\[code\]([\s\S]*?)\[\/code\]/gi;
 
         nodes.forEach(node => {
             const text = node.nodeValue;
+            regex.lastIndex = 0;
 
-            if (!codeRegex.test(text)) {
-                codeRegex.lastIndex = 0;
-                return;
-            }
+            if (!regex.test(text)) return;
 
-            codeRegex.lastIndex = 0;
+            regex.lastIndex = 0;
 
             const fragment = document.createDocumentFragment();
             let lastIndex = 0;
             let match;
 
-            while ((match = codeRegex.exec(text)) !== null) {
+            while ((match = regex.exec(text)) !== null) {
 
                 fragment.appendChild(
                     document.createTextNode(
@@ -146,8 +176,8 @@ async function loadContent() {
                 const box = document.createElement("div");
                 box.className = "code-box";
 
-                const top = document.createElement("div");
-                top.className = "code-top";
+                const header = document.createElement("div");
+                header.className = "code-top";
 
                 const button = document.createElement("button");
                 button.className = "copy-btn";
@@ -157,39 +187,16 @@ async function loadContent() {
                 const pre = document.createElement("pre");
                 const code = document.createElement("code");
 
-                // Giữ nguyên nội dung code, không thực thi
                 code.textContent = match[1];
 
                 pre.appendChild(code);
-                top.appendChild(button);
-                box.appendChild(top);
+                header.appendChild(button);
+
+                box.appendChild(header);
                 box.appendChild(pre);
 
-                button.addEventListener("click", async () => {
-                    try {
-                        await navigator.clipboard.writeText(code.textContent);
-
-                        button.textContent = "Đã sao chép!";
-                        button.classList.add("success");
-
-                        setTimeout(() => {
-                            button.textContent = "Sao chép";
-                            button.classList.remove("success");
-                        }, 2000);
-
-                    } catch (error) {
-                        const textarea = document.createElement("textarea");
-                        textarea.value = code.textContent;
-                        document.body.appendChild(textarea);
-                        textarea.select();
-                        document.execCommand("copy");
-                        textarea.remove();
-
-                        button.textContent = "Đã sao chép!";
-                    }
-                });
-
                 fragment.appendChild(box);
+
                 lastIndex = match.index + match[0].length;
             }
 
@@ -200,20 +207,46 @@ async function loadContent() {
             node.parentNode.replaceChild(fragment, node);
         });
 
-        // Hiển thị nội dung đã xử lý
         container.innerHTML = doc.body.innerHTML;
 
     } catch (error) {
         container.innerHTML =
-            '<div class="error">Không thể tải nội dung. ' +
-            error.message + '</div>';
+            '<div class="error">Không thể tải nội dung!</div>';
 
         console.error(error);
     }
 }
 
+document.addEventListener("click", async function(e) {
+
+    const button = e.target.closest(".copy-btn");
+
+    if (!button) return;
+
+    const code = button
+        .closest(".code-box")
+        .querySelector("code");
+
+    const originalText = button.textContent;
+
+    button.disabled = true;
+
+    const success = await copyText(code.textContent);
+
+    button.textContent = success ? "Đã sao chép!" : "Sao chép thất bại!";
+    button.classList.toggle("success", success);
+
+    setTimeout(() => {
+        button.textContent = originalText;
+        button.classList.remove("success");
+        button.disabled = false;
+    }, 2000);
+
+});
+
 loadContent();
 </script>
+
 
 </body>
 </html>
