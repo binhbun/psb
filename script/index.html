@@ -2,39 +2,218 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Script</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blox Fruits Scripts</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
+body {
+    margin: 0;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+    color: #222;
+    background: #fff;
+}
 
-        iframe {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
-    </style>
+#content {
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+#content img {
+    max-width: 100%;
+    height: auto;
+}
+
+#content a {
+    overflow-wrap: anywhere;
+}
+
+.code-box {
+    border: 1px solid #dfe2e7;
+    border-radius: 13px;
+    overflow: hidden;
+    margin: 15px 0;
+    background: #f5f6f8;
+}
+
+.code-top {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 5px 6px;
+    border-bottom: 1px solid #dfe2e7;
+}
+
+.copy-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 6px 15px;
+    color: white;
+    background: #2858df;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.copy-btn.success {
+    background: #16a34a;
+}
+
+.code-box pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    white-space: pre;
+    font-family: Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.loading, .error {
+    padding: 15px;
+    text-align: center;
+    color: #777;
+}
+</style>
 </head>
+
 <body>
 
-   <iframe
-    src="/getcontent/note/48"
-    style="width:100%;height:100vh;border:0"
-></iframe>
+<div id="content">
+    <div class="loading">Đang tải nội dung...</div>
+</div>
+
+<script>
+const API_URL = "https://bbmkts.com/getcontent/note/48";
+
+async function loadContent() {
+    const container = document.getElementById("content");
+
+    try {
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const html = await response.text();
+
+        // Phân tích nội dung HTML trả về
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+
+        // Tìm tất cả các đoạn [code]...[/code]
+        const walker = document.createTreeWalker(
+            doc.body,
+            NodeFilter.SHOW_TEXT
+        );
+
+        const nodes = [];
+        while (walker.nextNode()) {
+            nodes.push(walker.currentNode);
+        }
+
+        const codeRegex = /\[code\]([\s\S]*?)\[\/code\]/gi;
+
+        nodes.forEach(node => {
+            const text = node.nodeValue;
+
+            if (!codeRegex.test(text)) {
+                codeRegex.lastIndex = 0;
+                return;
+            }
+
+            codeRegex.lastIndex = 0;
+
+            const fragment = document.createDocumentFragment();
+            let lastIndex = 0;
+            let match;
+
+            while ((match = codeRegex.exec(text)) !== null) {
+
+                fragment.appendChild(
+                    document.createTextNode(
+                        text.slice(lastIndex, match.index)
+                    )
+                );
+
+                const box = document.createElement("div");
+                box.className = "code-box";
+
+                const top = document.createElement("div");
+                top.className = "code-top";
+
+                const button = document.createElement("button");
+                button.className = "copy-btn";
+                button.type = "button";
+                button.textContent = "Sao chép";
+
+                const pre = document.createElement("pre");
+                const code = document.createElement("code");
+
+                // Giữ nguyên nội dung code, không thực thi
+                code.textContent = match[1];
+
+                pre.appendChild(code);
+                top.appendChild(button);
+                box.appendChild(top);
+                box.appendChild(pre);
+
+                button.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(code.textContent);
+
+                        button.textContent = "Đã sao chép!";
+                        button.classList.add("success");
+
+                        setTimeout(() => {
+                            button.textContent = "Sao chép";
+                            button.classList.remove("success");
+                        }, 2000);
+
+                    } catch (error) {
+                        const textarea = document.createElement("textarea");
+                        textarea.value = code.textContent;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand("copy");
+                        textarea.remove();
+
+                        button.textContent = "Đã sao chép!";
+                    }
+                });
+
+                fragment.appendChild(box);
+                lastIndex = match.index + match[0].length;
+            }
+
+            fragment.appendChild(
+                document.createTextNode(text.slice(lastIndex))
+            );
+
+            node.parentNode.replaceChild(fragment, node);
+        });
+
+        // Hiển thị nội dung đã xử lý
+        container.innerHTML = doc.body.innerHTML;
+
+    } catch (error) {
+        container.innerHTML =
+            '<div class="error">Không thể tải nội dung. ' +
+            error.message + '</div>';
+
+        console.error(error);
+    }
+}
+
+loadContent();
+</script>
 
 </body>
 </html>
