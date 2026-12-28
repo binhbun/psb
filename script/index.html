@@ -3,7 +3,8 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+
 <title>Blox Fruits Scripts</title>
 
 <style>
@@ -11,10 +12,18 @@
     box-sizing: border-box;
 }
 
-body {
+html, body {
     margin: 0;
-    padding: 10px;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+}
+
+body {
+    padding: 12px;
     font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
     color: #222;
     background: #fff;
 }
@@ -24,61 +33,90 @@ body {
     overflow-wrap: anywhere;
 }
 
+/* Nội dung hình ảnh */
 #content img {
     max-width: 100%;
     height: auto;
 }
 
+/* Link */
 #content a {
+    color: #2563eb;
     overflow-wrap: anywhere;
 }
 
+/* Tiêu đề */
+#content h1,
+#content h2,
+#content h3 {
+    line-height: 1.4;
+}
+
+/* Code box */
 .code-box {
-    border: 1px solid #dfe2e7;
-    border-radius: 13px;
-    overflow: hidden;
+    width: 100%;
     margin: 15px 0;
+    border: 1px solid #dfe2e7;
+    border-radius: 12px;
+    overflow: hidden;
     background: #f5f6f8;
 }
 
+/* Ẩn thanh nút */
 .code-top {
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding: 5px 6px;
-    border-bottom: 1px solid #dfe2e7;
+    display: none !important;
 }
 
-.copy-btn {
-    border: none;
-    border-radius: 8px;
-    padding: 6px 15px;
-    color: white;
-    background: #2858df;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.copy-btn.success {
-    background: #16a34a;
-}
-
+/* Nội dung code */
 .code-box pre {
+    display: block;
     margin: 0;
     padding: 14px 16px;
+
     overflow-x: auto;
+    overflow-y: hidden;
+
     white-space: pre;
-    font-family: Consolas, monospace;
+    word-break: normal;
+    overflow-wrap: normal;
+
+    -webkit-overflow-scrolling: touch;
+
+    font-family: Menlo, Consolas, monospace;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
+
+    color: #222;
+    background: #f5f6f8;
+
+    /* Cho phép chọn và sao chép trên iOS */
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -webkit-touch-callout: default;
+    touch-action: pan-x pan-y;
 }
 
-.loading, .error {
-    padding: 15px;
+.code-box code {
+    display: block;
+
+    font-family: inherit;
+    white-space: pre;
+
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    -webkit-touch-callout: default;
+}
+
+/* Trạng thái tải */
+.loading,
+.error {
+    padding: 20px;
     text-align: center;
     color: #777;
+}
+
+.error {
+    color: #dc2626;
 }
 </style>
 </head>
@@ -89,45 +127,17 @@ body {
     <div class="loading">Đang tải nội dung...</div>
 </div>
 
-
 <script>
 const API_URL = "https://bbmkts.com/getcontent/note/48";
 
-async function copyText(text) {
-    // Cách 1: Clipboard API
-    try {
-        if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(text);
-            return true;
-        }
-    } catch (e) {}
-
-    // Cách 2: Fallback
-    try {
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.left = "-9999px";
-        textarea.style.top = "0";
-
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-
-        const success = document.execCommand("copy");
-        textarea.remove();
-
-        return success;
-    } catch (e) {
-        return false;
-    }
-}
-
 async function loadContent() {
+
     const container = document.getElementById("content");
 
     try {
+
         const response = await fetch(API_URL, {
+            method: "GET",
             cache: "no-store"
         });
 
@@ -137,9 +147,15 @@ async function loadContent() {
 
         const html = await response.text();
 
+        // Phân tích nội dung nhận được
         const parser = new DOMParser();
-        const doc = parser.parseFromString(html, "text/html");
 
+        const doc = parser.parseFromString(
+            html,
+            "text/html"
+        );
+
+        // Tìm các đoạn text chứa [code]
         const walker = document.createTreeWalker(
             doc.body,
             NodeFilter.SHOW_TEXT
@@ -154,45 +170,46 @@ async function loadContent() {
         const regex = /\[code\]([\s\S]*?)\[\/code\]/gi;
 
         nodes.forEach(node => {
+
             const text = node.nodeValue;
+
             regex.lastIndex = 0;
 
-            if (!regex.test(text)) return;
+            if (!regex.test(text)) {
+                return;
+            }
 
             regex.lastIndex = 0;
 
             const fragment = document.createDocumentFragment();
+
             let lastIndex = 0;
             let match;
 
             while ((match = regex.exec(text)) !== null) {
 
+                // Nội dung trước code
                 fragment.appendChild(
                     document.createTextNode(
                         text.slice(lastIndex, match.index)
                     )
                 );
 
+                // Tạo khung code
                 const box = document.createElement("div");
+
                 box.className = "code-box";
 
-                const header = document.createElement("div");
-                header.className = "code-top";
-
-                const button = document.createElement("button");
-                button.className = "copy-btn";
-                button.type = "button";
-                button.textContent = "Sao chép";
-
                 const pre = document.createElement("pre");
+
                 const code = document.createElement("code");
 
+                // Giữ nguyên nội dung code
+                // Không thực thi JavaScript hay Lua
                 code.textContent = match[1];
 
                 pre.appendChild(code);
-                header.appendChild(button);
 
-                box.appendChild(header);
                 box.appendChild(pre);
 
                 fragment.appendChild(box);
@@ -200,53 +217,37 @@ async function loadContent() {
                 lastIndex = match.index + match[0].length;
             }
 
+            // Nội dung sau code
             fragment.appendChild(
-                document.createTextNode(text.slice(lastIndex))
+                document.createTextNode(
+                    text.slice(lastIndex)
+                )
             );
 
-            node.parentNode.replaceChild(fragment, node);
+            node.parentNode.replaceChild(
+                fragment,
+                node
+            );
+
         });
 
+        // Hiển thị nội dung
         container.innerHTML = doc.body.innerHTML;
 
     } catch (error) {
-        container.innerHTML =
-            '<div class="error">Không thể tải nội dung!</div>';
 
-        console.error(error);
+        console.error("Load content error:", error);
+
+        container.innerHTML =
+            '<div class="error">Không thể tải nội dung. Vui lòng thử lại!</div>';
+
     }
 }
 
-document.addEventListener("click", async function(e) {
-
-    const button = e.target.closest(".copy-btn");
-
-    if (!button) return;
-
-    const code = button
-        .closest(".code-box")
-        .querySelector("code");
-
-    const originalText = button.textContent;
-
-    button.disabled = true;
-
-    const success = await copyText(code.textContent);
-
-    button.textContent = success ? "Đã sao chép!" : "Sao chép thất bại!";
-    button.classList.toggle("success", success);
-
-    setTimeout(() => {
-        button.textContent = originalText;
-        button.classList.remove("success");
-        button.disabled = false;
-    }, 2000);
-
-});
-
+// Tải nội dung
 loadContent();
-</script>
 
+</script>
 
 </body>
 </html>
