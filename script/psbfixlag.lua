@@ -6,7 +6,7 @@ while not Players.LocalPlayer do task.wait() end
 local LocalPlayer = Players.LocalPlayer
 
 local TARGET_FPS = 30 
-local LINK = "https://gmvmoba.com/dd/"
+local LINK = "https://discord.gg/d27HpZz22g"
 
 shared.PSB_Agreed = shared.PSB_Agreed or false
 
