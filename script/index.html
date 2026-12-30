@@ -44,17 +44,15 @@ function fallbackCopy(text) {
 }
 
 async function copyText(text) {
-    // 1. Cầu nối native trong dylib
     const native = window.webkit?.messageHandlers?.roCopy;
     if (native) { native.postMessage(text); return true; }
-    // 2. Trình duyệt thường
     try { await navigator.clipboard.writeText(text); return true; }
     catch (e) { return fallbackCopy(text); }
 }
 
 container.addEventListener("click", async (event) => {
     const box = event.target.closest(".code-box");
-    if (!box || String(window.getSelection())) return;   // đang bôi chọn thì bỏ qua
+    if (!box || String(window.getSelection())) return;  
     const ok = await copyText(box.querySelector("code").textContent.trim());
     box.classList.remove("copied", "failed");
     box.classList.add(ok ? "copied" : "failed");
@@ -62,38 +60,54 @@ container.addEventListener("click", async (event) => {
     box.timer = setTimeout(() => box.classList.remove("copied", "failed"), 1500);
 });
 
+
 async function loadContent() {
     try {
         const response = await fetch(API_URL, { cache: "no-store" });
         if (!response.ok) throw new Error("HTTP " + response.status);
-        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
-        const walker = document.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        while (walker.nextNode()) nodes.push(walker.currentNode);
 
-        nodes.forEach(node => {
-            const parts = node.nodeValue.split(/\[code\]([\s\S]*?)\[\/code\]/gi);
-            if (parts.length === 1) return;
-            const fragment = document.createDocumentFragment();
-            parts.forEach((part, i) => {
-                if (i % 2 === 0) { fragment.appendChild(document.createTextNode(part)); return; }
-                const box = document.createElement("div");
-                box.className = "code-box";
-                const pre = document.createElement("pre");
-                const code = document.createElement("code");
-                code.textContent = part;      // không thực thi nội dung
-                pre.appendChild(code);
-                box.appendChild(pre);
-                fragment.appendChild(box);
-            });
-            node.parentNode.replaceChild(fragment, node);
+        let html = await response.text();
+        const codeBlocks = [];
+
+        html = html.replace(
+            /\[code\]([\s\S]*?)\[\/code\]/gi,
+            (match, source) => {
+                const index = codeBlocks.length;
+                codeBlocks.push(source);
+
+                return `<div class="code-box" data-code-index="${index}">
+                    <pre><code></code></pre>
+                </div>`;
+            }
+        );
+
+        const doc = new DOMParser().parseFromString(html, "text/html");
+
+        doc.querySelectorAll(".code-box[data-code-index]").forEach(box => {
+            const index = Number(box.dataset.codeIndex);
+            let source = codeBlocks[index];
+
+            source = source.replace(/<br\s*\/?>/gi, "\n");
+            source = source.replace(/<\/(p|div|li)>/gi, "\n");
+
+            const temp = doc.createElement("div");
+            temp.innerHTML = source;
+
+            box.querySelector("code").textContent =
+                temp.textContent.trim();
+
+            box.removeAttribute("data-code-index");
         });
+
         container.innerHTML = doc.body.innerHTML;
+
     } catch (error) {
         console.error("Load content error:", error);
-        container.innerHTML = '<div class="error">Không thể tải nội dung. Vui lòng thử lại!</div>';
+        container.innerHTML =
+            '<div class="error">Không thể tải nội dung. Vui lòng thử lại!</div>';
     }
 }
+
 loadContent();
 </script>
 </body>
