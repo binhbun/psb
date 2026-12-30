@@ -70,13 +70,12 @@ async function loadContent() {
         container.innerHTML = doc.body.innerHTML.replace(
             /\[code\]([\s\S]*?)\[\/code\]/gi,
             (_, inner) => {
-                // đổi <br>, </p>, </div> thành xuống dòng rồi bỏ hết thẻ
                 const raw = inner
                     .replace(/<br\s*\/?>\s*/gi, "\n")
                     .replace(/<\/(p|div|li|h[1-6])>\s*/gi, "\n");
                 const text = new DOMParser()
                     .parseFromString(raw, "text/html")
-                    .body.textContent.replace(/\u00a0/g, " ")   // &nbsp; làm lỗi script Lua
+                    .body.textContent.replace(/\u00a0/g, " ") 
                     .trim();
         
                 const box = document.createElement("div");
@@ -89,7 +88,6 @@ async function loadContent() {
                 return box.outerHTML;
             }
         );
-        container.innerHTML = doc.body.innerHTML;
     } catch (error) {
         console.error("Load content error:", error);
         container.innerHTML = '<div class="error">Không thể tải nội dung. Vui lòng thử lại!</div>';
